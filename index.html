@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AuthAPI</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --border: #e0ddd6;
+      --text: #1a1a18;
+      --muted: #7a7870;
+      --accent: #2a2a28;
+      --green: #2d6a4f;
+      --red: #c0392b;
+      --font-mono: 'DM Mono', monospace;
+      --font-sans: 'DM Sans', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* PAGES */
+    .page { display: none; width: 100%; max-width: 420px; padding: 24px; }
+    .page.active { display: block; animation: fadeUp 0.3s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* LANDING */
+    .landing { text-align: center; }
+
+    .logo {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 48px;
+    }
+
+    .landing h1 {
+      font-size: 36px;
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .landing h1 span {
+      font-weight: 500;
+    }
+
+    .landing p {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 48px;
+      line-height: 1.6;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 20px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.15s ease;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover { background: #3a3a38; border-color: #3a3a38; }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover { border-color: #bbb; background: #fafaf8; }
+
+    /* FORM CARD */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+    }
+
+    .card-header {
+      margin-bottom: 28px;
+    }
+
+    .card-header .back {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      display: inline-block;
+      transition: color 0.15s;
+    }
+
+    .card-header .back:hover { color: var(--text); }
+
+    .card-header h2 {
+      font-size: 22px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .card-header p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* FORM */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      letter-spacing: 0.03em;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus { border-color: var(--accent); background: #fff; }
+    input::placeholder { color: #bbb; }
+
+    .form-submit {
+      margin-top: 24px;
+    }
+
+    .switch-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .switch-link span {
+      color: var(--text);
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .switch-link span:hover { color: var(--accent); }
+
+    /* ALERT */
+    .alert {
+      padding: 11px 14px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .alert.show { display: block; }
+
+    .alert-error {
+      background: #fdf0ee;
+      border: 1px solid #f5c0b8;
+      color: var(--red);
+    }
+
+    .alert-success {
+      background: #edf7f2;
+      border: 1px solid #a8d5bc;
+      color: var(--green);
+    }
+
+    /* TOKEN BOX */
+    .token-box {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: #f0f4f0;
+      border: 1px solid #a8d5bc;
+      border-radius: 7px;
+    }
+
+    .token-box.show { display: block; }
+
+    .token-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+
+    .token-value {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #2d6a4f;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    /* DIVIDER */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 32px;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LANDING PAGE -->
+  <div class="page active" id="page-landing">
+    <div class="landing">
+      <div class="logo">AuthAPI · v1.0</div>
+      <h1>Simple, <span>secure</span><br/>authentication.</h1>
+      <p>A JWT-based auth system built with<br/>Node.js, Express, and express-validator.</p>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="showPage('page-signup')">Create an account</button>
+        <button class="btn btn-secondary" onclick="showPage('page-signin')">Sign in</button>
+      </div>
+      <div class="footer-note" style="margin-top: 40px;">localhost:3000 · running</div>
+    </div>
+  </div>
+
+  <!-- SIGN UP PAGE -->
+  <div class="page" id="page-signup">
+    <div class="card">
+      <div class="card-header">
+        <div class="back" onclick="showPage('page-landing')">← back</div>
+        <h2>Create account</h2>
+        <p>Register with your email and password.</p>
+      </div>
+
+      <div class="alert alert-error" id="signup-error"></div>
+      <div class="alert alert-success" id="signup-success"></div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="signup-email" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signup-password" placeholder="Min. 8 characters"/>
+      </div>
+
+      <div class="form-submit">
+        <button class="btn btn-primary" onclick="handleSignup()">Sign up</button>
+      </div>
+
+      <hr class="divider"/>
+
+      <div class="switch-link">
+        Already have an account? <span onclick="showPage('page-signin')">Sign in</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIGN IN PAGE -->
+  <div class="page" id="page-signin">
+    <div class="card">
+      <div class="card-header">
+        <div class="back" onclick="showPage('page-landing')">← back</div>
+        <h2>Sign in</h2>
+        <p>Enter your credentials to get a token.</p>
+      </div>
+
+      <div class="alert alert-error" id="signin-error"></div>
+      <div class="alert alert-success" id="signin-success"></div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="signin-email" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signin-password" placeholder="Your password"/>
+      </div>
+
+      <div class="form-submit">
+        <button class="btn btn-primary" onclick="handleSignin()">Sign in</button>
+      </div>
+
+      <div class="token-box" id="token-box">
+        <div class="token-label">JWT Token</div>
+        <div class="token-value" id="token-value"></div>
+      </div>
+
+      <hr class="divider"/>
+
+      <div class="switch-link">
+        No account yet? <span onclick="showPage('page-signup')">Sign up</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://127.0.0.1:3000/api/auth';
+
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      // clear alerts
+      document.querySelectorAll('.alert').forEach(a => { a.classList.remove('show'); a.textContent = ''; });
+      document.getElementById('token-box') && document.getElementById('token-box').classList.remove('show');
+    }
+
+    function showAlert(id, message, type) {
+      const el = document.getElementById(id);
+      el.textContent = message;
+      el.className = `alert alert-${type} show`;
+    }
+
+    async function handleSignup() {
+      const email = document.getElementById('signup-email').value.trim();
+      const password = document.getElementById('signup-password').value;
+
+      try {
+        const res = await fetch(`${API}/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          const msg = data.error?.details
+            ? data.error.details.map(d => d.msg).join(', ')
+            : data.error?.message || 'Something went wrong';
+          showAlert('signup-error', msg, 'error');
+        } else {
+          showAlert('signup-success', 'Account created! You can now sign in.', 'success');
+          document.getElementById('signup-email').value = '';
+          document.getElementById('signup-password').value = '';
+        }
+      } catch (err) {
+        showAlert('signup-error', 'Could not connect to server. Is it running?', 'error');
+      }
+    }
+
+    async function handleSignin() {
+      const email = document.getElementById('signin-email').value.trim();
+      const password = document.getElementById('signin-password').value;
+
+      try {
+        const res = await fetch(`${API}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          const msg = data.error?.message || 'Something went wrong';
+          showAlert('signin-error', msg, 'error');
+          document.getElementById('token-box').classList.remove('show');
+        } else {
+          showAlert('signin-success', 'Login successful!', 'success');
+          document.getElementById('token-value').textContent = data.token;
+          document.getElementById('token-box').classList.add('show');
+        }
+      } catch (err) {
+        showAlert('signin-error', 'Could not connect to server. Is it running?', 'error');
+      }
+    }
+  </script>
+</body>
+</html>
